@@ -408,6 +408,26 @@ endfunction
 %!   rmpath (d);
 %! end_unwind_protect
 
+%!test  # a double-quoted name is cached as a single-quoted string
+%! d = fullfile (tempdir (), 'pkg_octave_doc_fc_bist');
+%! fid = fopen (fullfile (d, 'bistquote.m'), 'w');
+%! fprintf (fid, '## -*- texinfo -*-\n## @deftypefn {bistpkg} {} bistquote ()\n');
+%! fprintf (fid, '##\n## Quote a thing.\n##\n## @end deftypefn\n');
+%! fprintf (fid, 'function bistquote ()\nendfunction\n');
+%! fclose (fid);
+%! old = pwd ();
+%! addpath (d);
+%! unwind_protect
+%!   cd (d);
+%!   r = function_texi2cache ("bistquote");
+%!   assert (r.added, {'bistquote'});
+%!   txt = fileread ('doc-cache');
+%!   assert (isempty (regexp (txt, '^# type: string$', 'lineanchors', 'once')));
+%! unwind_protect_cleanup
+%!   cd (old);
+%!   rmpath (d);
+%! end_unwind_protect
+
 %!test  # remove the fixture directory
 %! d = fullfile (tempdir (), 'pkg_octave_doc_fc_bist');
 %! leftover = [dir(fullfile (d, '*.m')); dir(fullfile (d, 'doc-cache')); ...

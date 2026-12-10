@@ -22,9 +22,10 @@
 ##
 ## @var{cache} is the @math{3xN} cell array to write, which is sorted by name
 ## first, so that a directory rebuilt whole and one refreshed a file at a time
-## hold the same file.  @var{header} is the first line to keep; an empty one
-## stamps the running session's Octave version, which is what a whole-package
-## rebuild does.
+## hold the same file.  Every string is written single-quoted, so the file
+## does not depend on how a caller typed a name.  @var{header} is the first
+## line to keep; an empty one stamps the running session's Octave version,
+## which is what a whole-package rebuild does.
 ##
 ## The file is compared by its content rather than by its bytes and is left
 ## alone when nothing changed, which is what makes a check meaningful.  A
@@ -77,6 +78,10 @@ function changed = __cache_write__ (filename, cache, header, check)
   if (isempty (header))
     header = sprintf ('# doc-cache created by Octave %s', version ());
   endif
+
+  ## A double-quoted string is saved under a type of its own, so convert every
+  ## string to single-quoted before saving
+  cache = cellfun (@(str) char (double (str)), cache, 'UniformOutput', false);
 
   ## Write through a temporary file in the same directory and rename it, so an
   ## interrupted run leaves the previous cache in place
