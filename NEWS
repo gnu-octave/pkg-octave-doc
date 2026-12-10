@@ -1,11 +1,7 @@
-Summary of important user-visible changes for pkg-octave-doc 0.8.6:
+Summary of important user-visible changes for pkg-octave-doc 0.8.7:
 -------------------------------------------------------------------
 
- ** A `doc-cache` holds typography as the ASCII it was written in, not as
-    HTML entities: `tree&rsquo;s`, `&hellip;` and `&times;` read `tree's`,
-    `...` and `x` again, so `lookfor -all` finds text across them.  Rebuild
-    the caches to pick it up.
-
- ** A method in an `@class` folder may be labelled with its class, as a
-    classdef member is, without a `CategoryLabel` warning from
-    `package_texi2cache`, `function_texi2cache` or `check_texi_docs`.
+ ** A name passed double-quoted to `function_texi2cache` or
+    `classdef_texi2cache` is no longer stored in the `doc-cache` under a type
+    of its own (`# type: string`).  Every entry is written single-quoted, and
+    a cache already holding a double-quoted one is rewritten on the next run.
