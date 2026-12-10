@@ -28,11 +28,12 @@
 ## which is what a whole-package rebuild does.
 ##
 ## The file is compared by its content rather than by its bytes and is left
-## alone when nothing changed, which is what makes a check meaningful.  A
-## cache left with no entries is deleted instead of written empty, Octave
-## rejecting an empty one and rebuilding it from scratch.  The write goes
-## through a temporary file in the same directory and is renamed into place,
-## so an interrupted run cannot leave a truncated cache behind.
+## alone when nothing changed, which is what makes a check meaningful; a file
+## holding a double-quoted string counts as changed.  A cache left with no
+## entries is deleted instead of written empty, Octave rejecting an empty one
+## and rebuilding it from scratch.  The write goes through a temporary file in
+## the same directory and is renamed into place, so an interrupted run cannot
+## leave a truncated cache behind.
 ##
 ## @var{check} writes nothing and only answers whether the file would change.
 ## @var{changed} is true when the file was written, deleted, or would have
@@ -68,9 +69,10 @@ function changed = __cache_write__ (filename, cache, header, check)
     return;
   endif
 
-  ## Compare by content, so that an unchanged directory is left untouched
+  ## Compare by content, so that an unchanged directory is left untouched,
+  ## but rewrite a file holding a double-quoted string, which isequal ignores
   old = __cache_read__ (filename);
-  changed = ! isequal (old, cache);
+  changed = ! isequal (old, cache) || any (cellfun (@is_dq_string, old(:)));
   if (! changed || check)
     return;
   endif
