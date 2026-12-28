@@ -46,8 +46,10 @@ function [MTHDS, LINES] = get_methods_ordered (class, MTHDS);
 
   ## Find the function declarations in the order the file makes them.  A line
   ## is what carries a declaration, so the file is read line by line: one
-  ## standing at the first column is a declaration just the same.
-  lines = strsplit (strrep (txt, "\r\n", "\n"), "\n");
+  ## standing at the first column is a declaration just the same.  Empty lines
+  ## are kept, so that LINES counts them.
+  lines = strsplit (strrep (txt, "\r\n", "\n"), "\n", ...
+                    "collapsedelimiters", false);
   index = [];
   atline = [];
   for i = 1:numel (lines)

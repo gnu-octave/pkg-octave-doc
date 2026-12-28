@@ -1192,7 +1192,9 @@ endfunction
 %! end_unwind_protect
 %! tok = regexp (page, "blob/abc1234/inst/BistGrouped\\.m#L(\\d+)", "tokens");
 %! assert (! isempty (tok));
-%! src = strsplit (fileread (fullfile (d, "BistGrouped.m")), "\n");
+%! ## An empty line counts as a line, so none is to be collapsed
+%! src = strsplit (fileread (fullfile (d, "BistGrouped.m")), "\n", ...
+%!                 "collapsedelimiters", false);
 %! assert (! isempty (strfind (src{str2double(tok{1}{1})}, "function")));
 %! assert (! isempty (strfind (src{str2double(tok{1}{1})}, "m1")));
 
